@@ -1,0 +1,44 @@
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: local-root-password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-plocal-root-password"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      DB_HOST: database
+      DB_USER: analytics_reader
+      DB_PASSWORD: local-readonly-password
+      DB_NAME: smart_analytics
+      APPROVAL_SECRET: local-development-secret-change-before-production
+      CORS_ORIGINS: http://localhost:4173
+    ports:
+      - "8002:8002"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8002
+    ports:
+      - "4173:80"
+    depends_on:
+      - api
+
+volumes:
+  mysql-data:
+

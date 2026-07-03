@@ -1,0 +1,2 @@
+"""Smart Analytics backend package."""
+
