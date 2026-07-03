@@ -14,18 +14,26 @@ from .config import settings
 
 @contextmanager
 def database_connection() -> Iterator[Connection]:
-    connection = pymysql.connect(
-        host=settings.db_host,
-        port=settings.db_port,
-        user=settings.db_user,
-        password=settings.db_password,
-        database=settings.db_name,
-        cursorclass=DictCursor,
-        connect_timeout=8,
-        read_timeout=max(2, settings.query_timeout_ms // 1000 + 2),
-        write_timeout=8,
-        autocommit=False,
-    )
+    connection_options = {
+        "host": settings.db_host,
+        "port": settings.db_port,
+        "user": settings.db_user,
+        "password": settings.db_password,
+        "database": settings.db_name,
+        "cursorclass": DictCursor,
+        "connect_timeout": 8,
+        "read_timeout": max(2, settings.query_timeout_ms // 1000 + 2),
+        "write_timeout": 8,
+        "autocommit": False,
+    }
+    if settings.db_ssl_ca:
+        connection_options.update(
+            ssl_ca=settings.db_ssl_ca,
+            ssl_verify_cert=True,
+            ssl_verify_identity=True,
+        )
+
+    connection = pymysql.connect(**connection_options)
     try:
         yield connection
     finally:

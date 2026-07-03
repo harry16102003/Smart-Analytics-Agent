@@ -44,6 +44,35 @@ Open `http://localhost:4173`. The API documentation is available at `http://loca
 
 The Compose environment is intentionally local-only. Change every included development password and `APPROVAL_SECRET` before deploying it anywhere shared.
 
+## Deploy to Render with external MySQL
+
+The repository includes a Render Blueprint that creates:
+
+- `smart-analytics-api-harry16102003`: a free FastAPI web service
+- `smart-analytics-web-harry16102003`: a free React static site
+
+Create an external MySQL service first. Aiven's free MySQL tier is suitable for a portfolio deployment:
+
+1. Create an Aiven account and a free MySQL service.
+2. Open its **Quick connect** panel and note the host, port, username, and password.
+3. Connect to its `defaultdb` database and run `infra/cloud_schema.sql`.
+4. In Render, choose **New > Blueprint** and select this GitHub repository.
+5. Render reads `render.yaml`. Enter the requested Gemini and database credentials.
+6. After both services become live, open the static-site URL and verify the data-source status.
+
+Render environment values:
+
+| Key | Value |
+| --- | --- |
+| `GEMINI_API_KEY` | Your Gemini API key |
+| `DB_HOST` | Aiven MySQL host, without protocol |
+| `DB_PORT` | Aiven MySQL port |
+| `DB_USER` | Aiven MySQL username |
+| `DB_PASSWORD` | Aiven MySQL password |
+| `DB_NAME` | `defaultdb` |
+
+For certificate verification, download the provider CA certificate, add it to the Render API service as a secret file named `ca.pem`, and set `DB_SSL_CA=/etc/secrets/ca.pem`. Never commit credentials or certificates.
+
 ## Local development
 
 ### Backend

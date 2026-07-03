@@ -1,0 +1,68 @@
+services:
+  - type: web
+    name: smart-analytics-api-harry16102003
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install .
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_SUMMARIES
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: defaultdb
+      - key: APPROVAL_SECRET
+        generateValue: true
+      - key: APPROVAL_TTL_SECONDS
+        value: "300"
+      - key: QUERY_TIMEOUT_MS
+        value: "5000"
+      - key: MAX_RESULT_ROWS
+        value: "200"
+      - key: CORS_ORIGINS
+        value: https://smart-analytics-web-harry16102003.onrender.com
+
+  - type: web
+    name: smart-analytics-web-harry16102003
+    runtime: static
+    branch: main
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22.21.0
+      - key: VITE_API_URL
+        value: https://smart-analytics-api-harry16102003.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

@@ -46,6 +46,7 @@ class Settings:
     db_user: str = field(default_factory=lambda: os.getenv("DB_USER", "analytics_reader"))
     db_password: str = field(default_factory=lambda: os.getenv("DB_PASSWORD", ""))
     db_name: str = field(default_factory=lambda: os.getenv("DB_NAME", "smart_analytics"))
+    db_ssl_ca: str | None = field(default_factory=lambda: os.getenv("DB_SSL_CA") or None)
     approval_secret: str = field(default_factory=_approval_secret)
     approval_ttl_seconds: int = field(default_factory=lambda: _int_env("APPROVAL_TTL_SECONDS", 300))
     query_timeout_ms: int = field(default_factory=lambda: _int_env("QUERY_TIMEOUT_MS", 5000))
@@ -54,4 +55,3 @@ class Settings:
 
 
 settings = Settings()
-
