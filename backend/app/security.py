@@ -17,22 +17,21 @@ ALLOWED_COLUMNS = {
     "status",
     "transaction_date",
 }
-ALLOWED_FUNCTIONS = {
-    "AVG",
-    "COALESCE",
-    "COUNT",
-    "DATE",
-    "DATE_FORMAT",
-    "DAY",
-    "IFNULL",
-    "LOWER",
-    "MAX",
-    "MIN",
-    "MONTH",
-    "ROUND",
-    "SUM",
-    "UPPER",
-    "YEAR",
+BLOCKED_FUNCTIONS = {
+    "BENCHMARK",
+    "CONNECTION_ID",
+    "CURRENT_SCHEMA",
+    "CURRENT_USER",
+    "DATABASE",
+    "GET_LOCK",
+    "LAST_INSERT_ID",
+    "LOAD_FILE",
+    "RELEASE_LOCK",
+    "SLEEP",
+    "SYSTEM_USER",
+    "USER",
+    "UUID",
+    "VERSION",
 }
 
 
@@ -70,10 +69,8 @@ def validate_and_bound_query(query: str) -> str:
         function_names = {function.sql_name().upper()}
         if isinstance(function, exp.Anonymous):
             function_names.add(function.name.upper())
-        if not function_names & ALLOWED_FUNCTIONS:
-            raise QueryPolicyError(
-                "The query contains a function that is not approved for analytics."
-            )
+        if function_names & BLOCKED_FUNCTIONS:
+            raise QueryPolicyError("The query contains a prohibited database function.")
 
     variable_types = tuple(
         node_type

@@ -8,8 +8,8 @@ Business users often need a simple answer without waiting for an analyst, while 
 
 ## Highlights
 
-- Natural-language questions with a deterministic local engine for common analytics
-- Gemini fallback for questions outside the local patterns
+- Gemini-powered semantic interpretation for varied natural-language analytics questions
+- Deterministic local fallback for common questions when the model is unavailable
 - Short-lived approvals bound to the exact question and SQL
 - AST-based table, column, statement, and function allow-listing
 - Read-only database transaction, query timeout, and maximum result size
@@ -120,4 +120,3 @@ tests/             Unit and API contract tests
 ## Current scope
 
 The included schema demonstrates transaction analytics on one table. The policy is deliberately narrow; adding a dataset requires explicitly extending the schema description and allow-lists. This keeps expansion intentional and auditable.
-
